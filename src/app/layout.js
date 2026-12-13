@@ -1,5 +1,4 @@
 import { Inter } from 'next/font/google';
-import Script from 'next/script';
 import './globals.css';
 import { AuthProvider } from '@/presentation/contexts/AuthContext';
 import { ProductViewProvider } from '@/presentation/contexts/ProductViewContext';
@@ -199,8 +198,14 @@ export default function RootLayout({ children }) {
             ~0.25 s after load on a fast build, inside the window Lighthouse
             charges to LCP on mobile. */}
         {(GA_MEASUREMENT_ID || CLARITY_PROJECT_ID) && (
-          <Script id="analytics-queues" strategy="beforeInteractive">
-            {`
+          // Plain inline <script> instead of next/script beforeInteractive:
+          // that one is created again on the client, which React 19 warns
+          // about ("Encountered a script tag while rendering React
+          // component"). In the root layout's <head> this runs before
+          // hydration just the same.
+          <script
+            id="analytics-queues"
+            dangerouslySetInnerHTML={{ __html: `
               ${GA_MEASUREMENT_ID ? `
               window.dataLayer = window.dataLayer || [];
               function gtag(){dataLayer.push(arguments);}
@@ -209,8 +214,8 @@ export default function RootLayout({ children }) {
               gtag('config', '${GA_MEASUREMENT_ID}');` : ''}
               ${CLARITY_PROJECT_ID ? `
               window.clarity = window.clarity || function(){(window.clarity.q = window.clarity.q || []).push(arguments);};` : ''}
-            `}
-          </Script>
+            ` }}
+          />
         )}
       </head>
       <body className={inter.className} suppressHydrationWarning>
