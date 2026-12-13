@@ -38,6 +38,7 @@ import { FeaturedProducts } from '@/presentation/components/homepage/Products/Fe
 import { FeaturedRFQs } from '@/presentation/components/homepage/RFQs/FeaturedRFQs';
 import { CategoriesSection } from '@/presentation/components/homepage/Categories/CategoriesSection';
 import { CompaniesSection } from '@/presentation/components/homepage/Companies/CompaniesSection';
+import { AskAISection } from '@/presentation/components/common/AskAI/AskAI';
 
 // Server-side fetch of the top N active products. Feeds the SSR
 // homepage with real `/product/<firestoreId>` links so Googlebot
@@ -124,6 +125,9 @@ export default async function Home() {
 
       {/* Upcoming Fairs */}
       <FairsSection />
+
+      {/* Ask AI about CoreTradeGlobal */}
+      <AskAISection />
 
     </main>
   );

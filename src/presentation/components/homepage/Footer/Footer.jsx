@@ -12,6 +12,7 @@ import Image from 'next/image';
 import Link from '@/presentation/components/common/DeferredLink/DeferredLink';
 import { useNewsletter } from '@/hooks/useNewsletter';
 import toast from 'react-hot-toast';
+import { AskAIIcons } from '@/presentation/components/common/AskAI/AskAI';
 
 export function Footer() {
   const { email, setEmail, loading, subscribe } = useNewsletter();
@@ -154,6 +155,10 @@ export function Footer() {
                 </svg>
               </a>
             </div>
+
+            {/* Ask AI */}
+            <p className="ask-ai-label">Ask AI about us</p>
+            <AskAIIcons />
           </div>
         </div>
 

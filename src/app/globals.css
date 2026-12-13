@@ -696,6 +696,109 @@ a:hover {
   color: #FFD700;
 }
 
+/* --- ASK AI (footer icons + homepage section) --- */
+.ask-ai-label {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  margin-top: 20px;
+  margin-bottom: 8px;
+}
+
+.ask-ai-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.footer-col a.ask-ai-icon,
+.ask-ai-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.footer-col a.ask-ai-icon:hover,
+.ask-ai-icon:hover {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  background: rgba(255, 215, 0, 0.08);
+}
+
+.ask-ai-section {
+  max-width: 1200px;
+  margin: 40px auto;
+  padding: 32px 24px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.ask-ai-title {
+  color: #fff;
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.ask-ai-subtitle {
+  color: #9ca3af;
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 640px;
+  margin: 0 auto 24px;
+}
+
+.ask-ai-question {
+  display: block;
+  color: #e5e7eb;
+  font-style: italic;
+  margin-top: 4px;
+}
+
+.ask-ai-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ask-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.ask-ai-btn:hover {
+  color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 16px rgba(255, 215, 0, 0.2);
+}
+
+@media (max-width: 640px) {
+  .ask-ai-section {
+    margin: 24px 16px;
+    padding: 24px 16px;
+  }
+}
+
 /* --- MOBILE RESPONSIVENESS --- */
 @media (max-width: 768px) {
 
