@@ -30,10 +30,14 @@ import { CurrencySymbol } from '@/presentation/components/common/CurrencySymbol/
 // real Firestore products via the `initialProducts` prop.
 
 // Truncate text to specified length
+// Cuts by code point, not UTF-16 unit: substring() could split an emoji
+// into a lone surrogate, which the server and the browser serialize
+// differently and React reports as a hydration mismatch.
 const truncateText = (text, maxLength = 100) => {
   if (!text) return '';
-  if (text.length <= maxLength) return text;
-  return text.substring(0, maxLength).trim() + '...';
+  const chars = Array.from(text);
+  if (chars.length <= maxLength) return text;
+  return chars.slice(0, maxLength).join('').trim() + '...';
 };
 
 // Map codes to symbols
