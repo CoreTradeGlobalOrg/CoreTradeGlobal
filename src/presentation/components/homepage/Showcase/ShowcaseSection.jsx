@@ -23,6 +23,7 @@ import Link from '@/presentation/components/common/DeferredLink/DeferredLink';
 import Image from 'next/image';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { useSponsoredHeroAd } from '@/presentation/hooks/ads/useSponsoredHeroAd';
 import { useTrackAd } from '@/presentation/hooks/ads/useTrackAd';
 import { useUserProfile } from '@/presentation/hooks/user/useUserProfile';
@@ -252,10 +253,13 @@ function SponsoredCard({ ad, categories }) {
             </div>
           )}
           {categoryName && (
-            <div className="category-badge">
+            <CategoryLink
+              href={`/products?categoryId=${profile?.companyCategory}`}
+              className="category-badge"
+            >
               <span>{categoryIcon}</span>
               <span>{categoryName}</span>
-            </div>
+            </CategoryLink>
           )}
         </div>
       </div>

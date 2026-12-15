@@ -118,6 +118,10 @@ export async function generateMetadata({ params }) {
   const canonical = `/product/${productId}`;
   const image = product.images?.[0];
 
+  // This openGraph replaces the root layout's one entirely, so a product
+  // without photos needs the default og-image or link previews (ChatGPT,
+  // WhatsApp, ...) show no image. Product photos vary in size, so no
+  // width/height is declared for them.
   return {
     title,
     description,
@@ -128,13 +132,15 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       siteName: 'CoreTradeGlobal',
-      images: image ? [{ url: image, width: 1200, height: 630, alt: product.name }] : undefined,
+      images: image
+        ? [{ url: image, alt: product.name }]
+        : [{ url: 'https://www.coretradeglobal.com/og-image.png', width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: image ? [image] : undefined,
+      images: [image || 'https://www.coretradeglobal.com/og-image.png'],
     },
   };
 }

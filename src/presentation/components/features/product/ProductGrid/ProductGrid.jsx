@@ -14,6 +14,7 @@ import { Star, MessageSquarePlus } from 'lucide-react';
 import { container } from '@/core/di/container';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { ProductThumbImg } from '@/presentation/components/common/ProductThumbImg/ProductThumbImg';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 import { useFavoriteProduct } from '@/presentation/hooks/product/useFavoriteProduct';
@@ -527,7 +528,13 @@ function ProductCard({ product, categories, isFavorited, onToggleFavorite, owner
                     {product.name}
                 </h3>
                 {categoryName && (
-                    <span className="text-sm text-[#FFD700] font-bold mb-2">{categoryName}</span>
+                    <CategoryLink
+                        nested
+                        href={`/products?categoryId=${product.categoryId}`}
+                        className="self-start text-sm text-[#FFD700] font-bold mb-2"
+                    >
+                        {categoryName}
+                    </CategoryLink>
                 )}
 
                 <div className="mt-auto pt-4 border-t border-[rgba(255,255,255,0.05)] flex justify-between items-center">

@@ -19,6 +19,7 @@ import { usePageSettled } from '@/presentation/hooks/usePageSettled';
 import { getUnitByCode, getUnitName } from '@/core/constants/units';
 import { productThumbUrl } from '@/lib/productThumbnail';
 import { CurrencySymbol } from '@/presentation/components/common/CurrencySymbol/CurrencySymbol';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 
 // Mock product fallback (ids '1'..'8', fake "Afyon marble" / "Tuscany
 // olive oil" / "CNC machine" listings) was removed on 2026-10-11.
@@ -224,10 +225,14 @@ export function ProductCard({ product, categories, isFavorited, onToggleFavorite
           {product.name}
         </h3>
         {categoryName && (
-          <span className="text-sm text-[#FFD700] font-bold flex items-center gap-2">
+          <CategoryLink
+            nested
+            href={`/products?categoryId=${product.categoryId}`}
+            className="text-sm text-[#FFD700] font-bold flex w-fit items-center gap-2"
+          >
             {categoryIcon && <span>{categoryIcon}</span>}
             <span>{categoryName}</span>
-          </span>
+          </CategoryLink>
         )}
         <p className="product-card-description">{truncateText(product.description, 80)}</p>
 

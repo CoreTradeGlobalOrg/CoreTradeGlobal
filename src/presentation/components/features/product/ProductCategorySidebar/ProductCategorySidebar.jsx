@@ -3,10 +3,12 @@
 /**
  * ProductCategorySidebar
  *
- * Category + Country navigation sidebar for the All Products page.
+ * Category + Country navigation sidebar for the All Products page, also
+ * used on /requests (pass `allLabel` for the "all" entry and
+ * `accent="blue"`: RFQ surfaces are always blue).
  * - Fetches parent + sub categories on mount
  * - Provides search boxes to filter categories and countries client-side
- * - Highlights the active category/country with a gold left border
+ * - Highlights the active category/country with an accent left border
  * - Calls onCategorySelect(categoryId) and onCountrySelect(countryCode) on click
  * - Hidden on mobile (< lg)
  */
@@ -17,7 +19,25 @@ import { container } from '@/core/di/container';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
 
-export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCategorySelect, onCountrySelect }) {
+// Tailwind only generates class names it finds whole in the source, so
+// each accent spells its classes out.
+const ACCENTS = {
+    gold: {
+        heading: 'text-[#FFD700]',
+        inputFocus: 'focus:border-[#FFD700]/40',
+        active: 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700]',
+        hoverText: 'hover:text-[#FFD700]',
+    },
+    blue: {
+        heading: 'text-[#3b82f6]',
+        inputFocus: 'focus:border-[#3b82f6]/40',
+        active: 'border-[#3b82f6] bg-[#3b82f6]/10 text-[#3b82f6]',
+        hoverText: 'hover:text-[#3b82f6]',
+    },
+};
+
+export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCategorySelect, onCountrySelect, allLabel = 'All Products', accent = 'gold' }) {
+    const a = ACCENTS[accent] || ACCENTS.gold;
     const [parents, setParents] = useState([]);
     const [subMap, setSubMap] = useState({});
     const [loading, setLoading] = useState(true);
@@ -127,7 +147,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
 
                 {/* ── Categories Section ── */}
                 <div className="px-4 pt-4 pb-3 border-b border-[rgba(255,255,255,0.06)]">
-                    <h3 className="text-xs uppercase tracking-wider font-semibold text-[#FFD700] mb-3">
+                    <h3 className={`text-xs uppercase tracking-wider font-semibold ${a.heading} mb-3`}>
                         Categories
                     </h3>
                     <div className="relative">
@@ -137,7 +157,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                             value={searchTerm}
                             onChange={(e) => setSearchTerm(e.target.value)}
                             placeholder="Search categories..."
-                            className="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] text-white placeholder-[#64748b] focus:outline-none focus:border-[#FFD700]/40 transition-colors"
+                            className={`w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] text-white placeholder-[#64748b] focus:outline-none ${a.inputFocus} transition-colors`}
                         />
                     </div>
                 </div>
@@ -148,11 +168,11 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                         onClick={handleAllProducts}
                         className={`w-full text-left px-4 py-2.5 text-sm font-semibold transition-all flex items-center gap-2 border-l-2 ${
                             !activeCategoryId
-                                ? 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700]'
+                                ? a.active
                                 : 'border-transparent text-gray-300 hover:text-white hover:bg-[rgba(255,255,255,0.05)]'
                         }`}
                     >
-                        All Products
+                        {allLabel}
                     </button>
 
                     {loading ? (
@@ -191,8 +211,8 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                                         }}
                                         className={`w-full text-left px-4 py-2.5 text-sm font-bold transition-all flex items-center justify-between border-l-2 ${
                                             isParentActive
-                                                ? 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700]'
-                                                : 'border-transparent text-white hover:bg-[rgba(255,255,255,0.05)] hover:text-[#FFD700]'
+                                                ? a.active
+                                                : `border-transparent text-white hover:bg-[rgba(255,255,255,0.05)] ${a.hoverText}`
                                         }`}
                                     >
                                         <span className="truncate">{parent.name}</span>
@@ -218,7 +238,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                                                         onClick={() => handleCategoryClick(sub.id)}
                                                         className={`w-full text-left px-4 py-2 text-xs transition-all border-l-2 ${
                                                             isSubActive
-                                                                ? 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700] font-semibold'
+                                                                ? `${a.active} font-semibold`
                                                                 : 'border-transparent text-gray-400 hover:text-white hover:bg-[rgba(255,255,255,0.04)]'
                                                         }`}
                                                     >
@@ -236,7 +256,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
 
                 {/* ── Country Section ── */}
                 <div className="px-4 pt-3 pb-3 border-t border-[rgba(255,255,255,0.06)]">
-                    <h3 className="text-xs uppercase tracking-wider font-semibold text-[#FFD700] mb-3">
+                    <h3 className={`text-xs uppercase tracking-wider font-semibold ${a.heading} mb-3`}>
                         Country
                     </h3>
                     <div className="relative">
@@ -246,7 +266,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                             value={countrySearch}
                             onChange={(e) => setCountrySearch(e.target.value)}
                             placeholder="Search countries..."
-                            className="w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] text-white placeholder-[#64748b] focus:outline-none focus:border-[#FFD700]/40 transition-colors"
+                            className={`w-full pl-8 pr-3 py-2 text-xs rounded-lg bg-[rgba(255,255,255,0.05)] border border-[rgba(255,255,255,0.08)] text-white placeholder-[#64748b] focus:outline-none ${a.inputFocus} transition-colors`}
                         />
                     </div>
                 </div>
@@ -257,7 +277,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                         onClick={() => onCountrySelect?.('')}
                         className={`w-full text-left px-4 py-2 text-sm transition-all flex items-center gap-2 border-l-2 ${
                             !activeCountry
-                                ? 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700] font-semibold'
+                                ? `${a.active} font-semibold`
                                 : 'border-transparent text-gray-300 hover:text-white hover:bg-[rgba(255,255,255,0.05)]'
                         }`}
                     >
@@ -275,7 +295,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                                     onClick={() => handleCountryClick(c.value)}
                                     className={`w-full text-left px-4 py-2 text-xs transition-all flex items-center gap-2 border-l-2 ${
                                         isActive
-                                            ? 'border-[#FFD700] bg-[#FFD700]/10 text-[#FFD700] font-semibold'
+                                            ? `${a.active} font-semibold`
                                             : 'border-transparent text-gray-400 hover:text-white hover:bg-[rgba(255,255,255,0.04)]'
                                     }`}
                                 >

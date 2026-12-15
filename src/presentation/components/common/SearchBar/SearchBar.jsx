@@ -34,7 +34,7 @@ export function SearchBar({ placeholder = "Search...", initialValue = "", onSear
 
     return (
         <form onSubmit={handleSubmit} className="w-full relative">
-            <div className="search-bar">
+            <div className={variant === "blue" ? "search-bar search-bar--blue" : "search-bar"}>
                 <input
                     type="text"
                     value={query}

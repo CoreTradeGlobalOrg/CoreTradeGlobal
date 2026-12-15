@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { container } from '@/core/di/container';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 import { useOwnerRoles } from '@/presentation/hooks/user/useOwnerRoles';
 
@@ -61,7 +62,7 @@ const toCardRequest = (r) => ({
     budget: r.budget ?? 'Negotiable',
 });
 
-export function RequestGrid({ searchQuery, categoryFilter, initialRequests = [] }) {
+export function RequestGrid({ searchQuery, categoryIdFilter, countryFilter, sidebarVisible = false, initialRequests = [] }) {
     const [requests, setRequests] = useState(() => initialRequests.map(toCardRequest));
     const [filteredRequests, setFilteredRequests] = useState(requests);
     const ownerRoles = useOwnerRoles(filteredRequests.map((r) => r.userId));
@@ -121,13 +122,26 @@ export function RequestGrid({ searchQuery, categoryFilter, initialRequests = [] 
             );
         }
 
+        if (categoryIdFilter) {
+            result = result.filter(r => r.categoryId === categoryIdFilter);
+        }
+
+        if (countryFilter) {
+            result = result.filter(r => r.country === countryFilter);
+        }
+
         setFilteredRequests(result);
-    }, [requests, searchQuery, categories]);
+    }, [requests, searchQuery, categoryIdFilter, countryFilter, categories]);
+
+    // Same column counts as ProductGrid: the sidebar takes width from lg up.
+    const gridColsClass = sidebarVisible
+        ? 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3'
+        : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3';
 
 
     if (loading) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`grid ${gridColsClass} gap-6`}>
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                     <div key={i} className="h-[300px] bg-[rgba(255,255,255,0.05)] rounded-[20px] animate-pulse" />
                 ))}
@@ -140,13 +154,13 @@ export function RequestGrid({ searchQuery, categoryFilter, initialRequests = [] 
             <div className="text-center py-20">
                 <div className="text-6xl mb-4">🔍</div>
                 <h3 className="text-xl font-bold text-white mb-2">No active requests found</h3>
-                <p className="text-[#A0A0A0]">Try adjusting your search.</p>
+                <p className="text-[#A0A0A0]">Try adjusting your search or filters.</p>
             </div>
         );
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className={`grid ${gridColsClass} gap-6`}>
             {filteredRequests.map((rfq) => {
                 const logistics = ownerRoles.get(rfq.userId) === 'logistics_provider';
                 return (
@@ -167,7 +181,13 @@ export function RequestGrid({ searchQuery, categoryFilter, initialRequests = [] 
 
                         <h3 className="text-lg font-bold text-white mb-1 leading-snug">{rfq.title}</h3>
                         {rfq.categoryName && (
-                            <span className="text-sm text-[#3b82f6] font-bold mb-3 block">{rfq.categoryName}</span>
+                            <CategoryLink
+                                nested
+                                href={`/requests?categoryId=${rfq.categoryId}`}
+                                className="text-sm text-[#3b82f6] font-bold mb-3 block w-fit"
+                            >
+                                {rfq.categoryName}
+                            </CategoryLink>
                         )}
 
                         <div className="bg-[rgba(255,255,255,0.03)] rounded-xl p-4 mb-4 flex flex-col gap-2">

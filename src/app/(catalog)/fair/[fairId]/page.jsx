@@ -85,7 +85,8 @@ export async function generateMetadata({ params }) {
     `${fair.name} trade fair in ${location}. Dates, venue, organizer and registration details on CoreTradeGlobal.`;
   const description = truncate(rawDescription, 155);
   const canonical = `/fair/${fairId}`;
-  const image = fair.image || fair.coverImage;
+  // The admin FairsManager saves the fair image as imageUrl (see Fair entity).
+  const image = fair.imageUrl;
 
   return {
     title,
@@ -97,13 +98,15 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       siteName: 'CoreTradeGlobal',
-      images: image ? [{ url: image, width: 1200, height: 630, alt: fair.name }] : undefined,
+      images: image
+        ? [{ url: image, alt: fair.name }]
+        : [{ url: 'https://www.coretradeglobal.com/og-image.png', width: 1200, height: 630 }],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: image ? [image] : undefined,
+      images: [image || 'https://www.coretradeglobal.com/og-image.png'],
     },
   };
 }

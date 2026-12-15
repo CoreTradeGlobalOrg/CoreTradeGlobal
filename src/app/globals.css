@@ -286,10 +286,10 @@ a:hover {
   box-shadow: none;
 }
 
-/* RFQ Card Exact Match */
+/* RFQ Card Exact Match. RFQ surfaces are always blue (#3b82f6). */
 .rfq-card {
   background: linear-gradient(160deg, rgba(26, 28, 32, 0.6) 0%, rgba(15, 27, 43, 0.8) 100%);
-  border: 1px solid rgba(255, 215, 0, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.2);
   /* border-bottom unified with border */
   border-radius: 20px;
   padding: 24px;
@@ -310,8 +310,8 @@ a:hover {
 
 .rfq-card:hover {
   transform: translateY(-6px);
-  border-color: rgba(255, 215, 0, 0.5);
-  box-shadow: 0 0 12px rgba(255, 215, 0, 0.1);
+  border-color: rgba(59, 130, 246, 0.5);
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.1);
 }
 
 /* Form Inputs */
@@ -956,6 +956,16 @@ a:hover {
   box-shadow: 0 0 30px rgba(255, 215, 0, 0.4);
   background: rgba(15, 27, 43, 0.95);
   border-color: #FFD700;
+}
+
+/* RFQ surfaces are always blue (SearchBar variant="blue") */
+.search-bar--blue {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.search-bar--blue:focus-within {
+  box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+  border-color: #3b82f6;
 }
 
 .search-input {

@@ -13,6 +13,7 @@ import { FileText, MoreVertical, Edit, Trash2, CheckCircle, XCircle } from 'luci
 import { useState } from 'react';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 
 // Helper to get country name from ISO code
@@ -175,7 +176,12 @@ export function RequestList({ requests = [], loading, isOwnProfile, onEdit, onDe
 
             {/* Category */}
             {categoryName && (
-              <span className="text-sm text-[#3b82f6] font-bold mb-3 block">{categoryName}</span>
+              <CategoryLink
+                href={`/requests?categoryId=${request.categoryId}`}
+                className="text-sm text-[#3b82f6] font-bold mb-3 block w-fit"
+              >
+                {categoryName}
+              </CategoryLink>
             )}
 
             {/* Status Badge for Closed */}

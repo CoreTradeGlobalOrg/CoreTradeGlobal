@@ -12,6 +12,7 @@ import Link from '@/presentation/components/common/DeferredLink/DeferredLink';
 import Image from 'next/image';
 import { container } from '@/core/di/container';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { COUNTRIES } from '@/core/constants/countries';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
@@ -58,6 +59,18 @@ function CompanyCard({ company, categories }) {
   const category = categories?.find(c => c.value === company.companyCategory);
   const categoryName = category?.label?.replace(/^[^\s]+\s/, '') || company.companyCategory || company.industry || '';
   const categoryIcon = category?.icon || '';
+  const categoryLabel = (
+    <>
+      {categoryIcon && (
+        categoryIcon.startsWith('http') || categoryIcon.startsWith('/') ? (
+          <img src={categoryIcon} alt="" width={16} height={16} className="w-4 h-4 object-contain" />
+        ) : (
+          <span>{categoryIcon}</span>
+        )
+      )}
+      <span className="uppercase">{categoryName}</span>
+    </>
+  );
 
   return (
     <Link href={`/profile/${company.id}`} className="company-card-link block no-underline text-inherit hover:no-underline">
@@ -98,14 +111,16 @@ function CompanyCard({ company, categories }) {
             </div>
             {categoryName && (
               <span className="text-xs text-[#FFD700] font-semibold mt-1 flex items-center gap-1.5">
-                {categoryIcon && (
-                  categoryIcon.startsWith('http') || categoryIcon.startsWith('/') ? (
-                    <img src={categoryIcon} alt="" width={16} height={16} className="w-4 h-4 object-contain" />
-                  ) : (
-                    <span>{categoryIcon}</span>
-                  )
-                )}
-                <span className="uppercase">{categoryName}</span>
+                {/* A name that only came from `industry` has no category to link to. */}
+                {category ? (
+                  <CategoryLink
+                    nested
+                    href={`/products?categoryId=${category.value}`}
+                    className="flex items-center gap-1.5"
+                  >
+                    {categoryLabel}
+                  </CategoryLink>
+                ) : categoryLabel}
               </span>
             )}
           </div>

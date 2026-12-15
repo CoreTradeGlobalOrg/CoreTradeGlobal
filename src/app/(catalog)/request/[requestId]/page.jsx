@@ -103,11 +103,13 @@ export async function generateMetadata({ params }) {
       description,
       url: canonical,
       siteName: 'CoreTradeGlobal',
+      images: [{ url: 'https://www.coretradeglobal.com/og-image.png', width: 1200, height: 630 }],
     },
     twitter: {
-      card: 'summary',
+      card: 'summary_large_image',
       title,
       description,
+      images: ['https://www.coretradeglobal.com/og-image.png'],
     },
   };
 }

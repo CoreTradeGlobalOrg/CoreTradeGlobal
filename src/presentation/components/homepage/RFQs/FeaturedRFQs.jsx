@@ -14,6 +14,7 @@ import { ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { COUNTRIES } from '@/core/constants/countries';
 import { QuantityUnit } from '@/presentation/components/common/QuantityUnit/QuantityUnit';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 import { useOwnerRoles } from '@/presentation/hooks/user/useOwnerRoles';
 import { useResponsiveLimit, useScrollLoadMore } from '@/presentation/hooks/useResponsiveLimit';
@@ -135,7 +136,13 @@ function RFQCard({ rfq, ownerRole }) {
 
       <h3 className="text-lg font-bold text-white mb-1 leading-snug">{rfq.title}</h3>
       {rfq.categoryName && (
-        <span className="text-sm text-[#3b82f6] font-bold mb-3 block">{rfq.categoryName}</span>
+        <CategoryLink
+          nested
+          href={`/requests?categoryId=${rfq.categoryId}`}
+          className="text-sm text-[#3b82f6] font-bold mb-3 block w-fit"
+        >
+          {rfq.categoryName}
+        </CategoryLink>
       )}
 
       <div className="bg-[rgba(255,255,255,0.03)] rounded-xl p-4 mb-4 flex flex-col gap-2">
