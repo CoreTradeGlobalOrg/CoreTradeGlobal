@@ -3,7 +3,8 @@
 /**
  * ProductCategorySidebar
  *
- * Category + Country navigation sidebar for the All Products page.
+ * Category + Country navigation sidebar for the All Products page, also
+ * used on /requests (pass `allLabel` for the "all" entry).
  * - Fetches parent + sub categories on mount
  * - Provides search boxes to filter categories and countries client-side
  * - Highlights the active category/country with a gold left border
@@ -17,7 +18,7 @@ import { container } from '@/core/di/container';
 import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
 
-export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCategorySelect, onCountrySelect }) {
+export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCategorySelect, onCountrySelect, allLabel = 'All Products' }) {
     const [parents, setParents] = useState([]);
     const [subMap, setSubMap] = useState({});
     const [loading, setLoading] = useState(true);
@@ -152,7 +153,7 @@ export function ProductCategorySidebar({ activeCategoryId, activeCountry, onCate
                                 : 'border-transparent text-gray-300 hover:text-white hover:bg-[rgba(255,255,255,0.05)]'
                         }`}
                     >
-                        All Products
+                        {allLabel}
                     </button>
 
                     {loading ? (

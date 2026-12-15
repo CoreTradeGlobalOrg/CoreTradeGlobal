@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Pencil, Check, X as XIcon, ImagePlus, Trash2, Upload } from 'lucide-react';
 import { RoleBadge } from '@/presentation/components/common/RoleBadge/RoleBadge';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 import { COUNTRIES } from '@/core/constants/countries';
 import { COMPANY_TYPES, COMPANY_TYPE_LABELS, ROLE_TO_COMPANY_TYPE } from '@/core/constants/companyTypes';
 import { useAuth } from '@/presentation/contexts/AuthContext';
@@ -609,7 +610,13 @@ export function ProfileCard({
 
           <div className="bg-[rgba(255,255,255,0.04)] rounded-2xl p-5 border border-[rgba(255,255,255,0.05)]">
             <p className="text-sm font-semibold uppercase tracking-wider mb-2 bg-gradient-to-r from-[#C0C0C0] via-[#FFFFFF] to-[#C0C0C0] bg-clip-text text-transparent">Category</p>
-            <p className="text-white font-semibold text-lg truncate">{formatCategory(categoryName)}</p>
+            <p className="text-white font-semibold text-lg truncate">
+              {categoryName && profileUser?.companyCategory ? (
+                <CategoryLink href={`/products?categoryId=${profileUser.companyCategory}`} className="text-white">
+                  {formatCategory(categoryName)}
+                </CategoryLink>
+              ) : formatCategory(categoryName)}
+            </p>
           </div>
 
           {isViewerAdmin ? (

@@ -13,6 +13,7 @@ import { useState, memo } from 'react';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 import { getUnitByCode, getUnitName } from '@/core/constants/units';
 import { ProductThumbImg } from '@/presentation/components/common/ProductThumbImg/ProductThumbImg';
+import { CategoryLink } from '@/presentation/components/common/CategoryLink/CategoryLink';
 
 // Map codes to symbols
 const CURRENCY_SYMBOLS = {
@@ -234,10 +235,14 @@ export function ProductList({ products = [], loading, isOwnProfile, onAddProduct
                 </h3>
                 <span className="text-sm text-[#FFD700] font-bold flex items-center gap-2 min-h-[20px]">
                   {categoryName ? (
-                    <>
+                    <CategoryLink
+                      nested
+                      href={`/products?categoryId=${product.categoryId}`}
+                      className="flex items-center gap-2"
+                    >
                       {categoryIcon && <span>{categoryIcon}</span>}
                       <span>{categoryName}</span>
-                    </>
+                    </CategoryLink>
                   ) : (
                     <span className="invisible">-</span>
                   )}
