@@ -90,6 +90,7 @@ export function RequestsPageClient({ initialRequests = [], initialSearchParams =
                         placeholder="Search RFQs by keyword, country..."
                         initialValue={searchQuery}
                         onSearch={handleSearch}
+                        variant="blue"
                     />
                 </div>
 
@@ -101,6 +102,7 @@ export function RequestsPageClient({ initialRequests = [], initialSearchParams =
                         onCategorySelect={handleCategorySelect}
                         onCountrySelect={handleCountryChange}
                         allLabel="All RFQs"
+                        accent="blue"
                     />
 
                     <div className="flex-1 min-w-0">
