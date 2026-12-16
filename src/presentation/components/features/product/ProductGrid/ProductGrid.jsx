@@ -25,19 +25,14 @@ import { useActiveAd } from '@/presentation/hooks/ads/useActiveAd';
 import { useTrackAd } from '@/presentation/hooks/ads/useTrackAd';
 import { AD_TYPES } from '@/core/constants/adTypes';
 import { CurrencySymbol } from '@/presentation/components/common/CurrencySymbol/CurrencySymbol';
+import { ListingPagination } from '@/presentation/components/common/ListingPagination/ListingPagination';
+import { compareProductsForListing } from '@/core/utils/productOrder';
 
-// Sort helper — products with an image come first (visual browsing beats a
-// wall of placeholder tiles), tie-broken by newest createdAt. Applied at
+// Sort helper: products with an image first, then newest. Applied at
 // fetch time AND after every filter pass so search-results, category-only
-// views, and the fallback suggestion pool all inherit the same rule.
-const sortByImageThenDate = (a, b) => {
-    const aImg = !!(a.images && a.images[0]);
-    const bImg = !!(b.images && b.images[0]);
-    if (aImg !== bImg) return bImg - aImg;
-    const dA = a.createdAt?.toDate?.() || new Date(a.createdAt || 0);
-    const dB = b.createdAt?.toDate?.() || new Date(b.createdAt || 0);
-    return dB - dA;
-};
+// views, and the fallback suggestion pool all inherit the same rule. The
+// server listing pages use the same order (src/lib/catalog-server.js).
+const sortByImageThenDate = compareProductsForListing;
 
 // Helper to get country name from ISO code
 const getCountryName = (countryCode) => {
@@ -72,12 +67,16 @@ const CURRENCY_SYMBOLS = {
 // products via the `initialProducts` prop.
 
 // Infinite scroll over the filtered set. The first batch is 11 products
-// plus the sponsored tile (12 tiles, as page 1 used to be); every later
-// batch adds 12, so rows stay full in 1-, 2-, 3- and 4-column layouts.
+// plus the sponsored tile (12 tiles); a crawlable listing page starts with
+// its whole page instead (47 + 1 = 48 tiles). Every later batch adds 12,
+// so rows stay full in 1-, 2-, 3- and 4-column layouts.
 const FIRST_BATCH = 11;
 const BATCH_SIZE = 12;
 // The next batch is added while the end of the grid is still this far below the screen.
 const LOAD_AHEAD_MARGIN = '0px 0px 800px 0px';
+// A listing page renders up to 47 cards at once; images past the first
+// two rows load as they come near the screen.
+const EAGER_IMAGES = 8;
 
 // The full list is kept for the whole visit: coming back from a product
 // shows it at once (so the scroll position can be restored) without
@@ -117,13 +116,27 @@ function takeSavedPosition() {
     }
 }
 
-export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, countryFilter, sidebarVisible = false, initialProducts = [] }) {
+export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, countryFilter, sidebarVisible = false, initialProducts = [], pagination = null }) {
+    // On a listing page (/products?page=3) the server sends that page's
+    // products; pagination.offset is where they start in the full list.
+    const pageOffset = pagination?.offset || 0;
     const [products, setProducts] = useState(() => productsCache?.products || initialProducts);
-    // initialProducts is only the newest 60; more arrive with the full list.
+    // initialProducts is only one page; the rest arrive with the full list.
     const [fullListReady, setFullListReady] = useState(() => !!productsCache);
+    // Set only when `products` really is the full list (a failed fetch leaves the page).
+    const [hasFullList, setHasFullList] = useState(() => !!productsCache);
+    const [filtersChanged, setFiltersChanged] = useState(false);
     const [loading, setLoading] = useState(() => !productsCache && initialProducts.length === 0);
     const [savedPosition] = useState(takeSavedPosition);
-    const [visibleCount, setVisibleCount] = useState(() => Math.max(FIRST_BATCH, savedPosition?.count || 0));
+    // A listing page renders all of its products, so the HTML a crawler
+    // gets links every product on the page.
+    const [visibleCount, setVisibleCount] = useState(() => Math.max(
+        FIRST_BATCH,
+        pagination ? initialProducts.length : 0,
+        savedPosition?.count || 0,
+    ));
+    // Where the visible run starts in the filtered list.
+    const listStart = hasFullList && !filtersChanged ? pageOffset : 0;
     const sentinelRef = useRef(null);
     // Reset the list only when the filters actually change (never on mount).
     const filterKey = `${searchQuery || ''}|${categoryFilter || ''}|${categoryIdFilter || ''}|${countryFilter || ''}`;
@@ -179,6 +192,7 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
                     if (sorted.length > 0) {
                         productsCache = { products: sorted, at: Date.now() };
                         setProducts(sorted);
+                        setHasFullList(true);
                     }
                 }
             } catch (error) {
@@ -196,17 +210,9 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
     useEffect(() => {
         if (lastFilterKeyRef.current === filterKey) return;
         lastFilterKeyRef.current = filterKey;
+        setFiltersChanged(true);
         setVisibleCount(FIRST_BATCH);
     }, [filterKey]);
-
-    // Old numbered-pagination links (?page=N) open the list from the top.
-    useEffect(() => {
-        const params = new URLSearchParams(window.location.search);
-        if (!params.has('page')) return;
-        params.delete('page');
-        const qs = params.toString();
-        window.history.replaceState(window.history.state, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
-    }, []);
 
     // Filter Logic
     const filteredProducts = useMemo(() => {
@@ -255,8 +261,8 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
     // ad (SponsoredPackageCard) or a "Book This Spot" placeholder
     // (SponsoredProductPlaceholder) — so grid density stays the same
     // whether or not an ad is running.
-    const visibleProducts = filteredProducts.slice(0, visibleCount);
-    const hasMore = visibleCount < filteredProducts.length;
+    const visibleProducts = filteredProducts.slice(listStart, listStart + visibleCount);
+    const hasMore = listStart + visibleCount < filteredProducts.length;
     // Products past the newest 60 are still on their way.
     const waitingForMore = !hasMore && !fullListReady;
 
@@ -436,7 +442,7 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
         <div onClickCapture={rememberPosition}>
             <div className={`grid ${gridColsClass} gap-6`}>
                 {sponsoredSlot}
-                {visibleProducts.map((product) => (
+                {visibleProducts.map((product, i) => (
                     <ProductCard
                         key={product.id}
                         product={product}
@@ -444,6 +450,7 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
                         isFavorited={isFavorited(product.id)}
                         onToggleFavorite={toggleFavorite}
                         ownerRole={ownerRoles.get(product.userId)}
+                        lazyImage={i >= EAGER_IMAGES}
                     />
                 ))}
             </div>
@@ -459,11 +466,21 @@ export function ProductGrid({ searchQuery, categoryFilter, categoryIdFilter, cou
                     You&rsquo;ve seen all {filteredProducts.length.toLocaleString('en-US')} products
                 </p>
             )}
+
+            {/* Real page links for crawlers; visitors mostly scroll. */}
+            {pagination && !filtersChanged && (
+                <ListingPagination
+                    page={pagination.page}
+                    totalPages={pagination.totalPages}
+                    basePath={pagination.basePath}
+                    params={pagination.params}
+                />
+            )}
         </div>
     );
 }
 
-function ProductCard({ product, categories, isFavorited, onToggleFavorite, ownerRole }) {
+function ProductCard({ product, categories, isFavorited, onToggleFavorite, ownerRole, lazyImage = false }) {
     const [imageLoading, setImageLoading] = useState(true);
 
     // Resolve category name from categoryId
@@ -489,6 +506,7 @@ function ProductCard({ product, categories, isFavorited, onToggleFavorite, owner
                         <ProductThumbImg
                             src={product.images[0]}
                             alt={product.name}
+                            loading={lazyImage ? 'lazy' : undefined}
                             className={`w-full h-full object-cover transition-all duration-500 group-hover:scale-110 ${imageLoading ? 'opacity-0' : 'opacity-100'}`}
                             onLoad={() => setImageLoading(false)}
                         />

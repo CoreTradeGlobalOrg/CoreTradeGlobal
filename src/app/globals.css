@@ -1729,3 +1729,64 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   .product-view-badge::after { animation: none; display: none; }
 }
+
+/* Numbered page links under the /products grid (ListingPagination). Plain
+   classes rather than Tailwind utilities: the unlayered `a` rule above
+   would win over utility colours on these links. */
+.listing-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 48px;
+}
+
+.listing-pagination__item {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #d1d5db;
+  background: rgba(255, 255, 255, 0.05);
+  transition: background-color 0.2s, color 0.2s;
+}
+
+a.listing-pagination__item:hover {
+  color: #FFD700;
+  background: rgba(255, 215, 0, 0.12);
+}
+
+.listing-pagination__item--current {
+  color: #0F1B2B;
+  background: #FFD700;
+}
+
+.listing-pagination__gap {
+  padding: 0 4px;
+  color: #6b7280;
+}
+
+/* Breadcrumb above the product detail (Products › Category). */
+.product-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: #9ca3af;
+}
+
+.product-breadcrumb a {
+  color: #9ca3af;
+}
+
+.product-breadcrumb a:hover {
+  color: #FFD700;
+}

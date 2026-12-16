@@ -9,6 +9,7 @@
 import { useAuth } from '@/presentation/contexts/AuthContext';
 import { useRouter, useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useProduct } from '@/presentation/hooks/product/useProduct';
 import { useCategories } from '@/presentation/hooks/category/useCategories';
 import { useUpdateProduct } from '@/presentation/hooks/product/useUpdateProduct';
@@ -32,7 +33,7 @@ import { ProductSellerCard } from './ProductSellerCard';
 import { QuantityUnit } from '@/presentation/components/common/QuantityUnit/QuantityUnit';
 
 // eslint-disable-next-line no-unused-vars
-export function ProductDetailClient({ initialProduct = null, initialSeller = null } = {}) {
+export function ProductDetailClient({ initialProduct = null, initialSeller = null, initialSimilar = null } = {}) {
   const { user: currentUser, loading: authLoading } = useAuth();
   const router = useRouter();
   const goBack = useSafeBack('/');
@@ -62,7 +63,11 @@ export function ProductDetailClient({ initialProduct = null, initialSeller = nul
 
   const { startDirectConversation } = useConversations();
   const { trackViewItem, trackContactSeller } = useTrackEvent();
-  const { products: recommendedProducts, loading: recommendedLoading } = useRecommendedProducts(productId, product?.categoryId, 3);
+  // The server sends the similar products with the page (crawlable links);
+  // the client lookup only runs if that failed.
+  const recommended = useRecommendedProducts(initialSimilar ? null : productId, product?.categoryId, 3);
+  const recommendedProducts = initialSimilar || recommended.products;
+  const recommendedLoading = initialSimilar ? false : recommended.loading;
   const { isFavorited, toggleFavorite } = useFavoriteProduct();
 
   const isAdmin = currentUser?.role === 'admin';
@@ -113,6 +118,11 @@ export function ProductDetailClient({ initialProduct = null, initialSeller = nul
       name: cat?.name || product?.categoryName || 'Unknown Category',
     };
   };
+
+  // Listing of this product's category; only when the name is known.
+  const categoryHref = product?.categoryId && getCategory().name !== 'Unknown Category'
+    ? `/products?categoryId=${product.categoryId}`
+    : null;
 
   const handleSendMessage = async () => {
     if (!currentUser?.uid) { toast.error('Please log in to send a message'); router.push(`/login?redirect=/product/${productId}`); return; }
@@ -180,10 +190,22 @@ export function ProductDetailClient({ initialProduct = null, initialSeller = nul
   return (
     <div className="min-h-screen pt-[calc(var(--navbar-height)+24px)] pb-20 bg-radial-navy">
       <div className="max-w-[1200px] mx-auto px-4">
-        <button onClick={goBack} className="flex items-center gap-2 text-gray-400 hover:text-[#FFD700] mb-8 transition-colors group">
-          <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
-          <span className="font-medium">Back</span>
-        </button>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 mb-8">
+          <button onClick={goBack} className="flex items-center gap-2 text-gray-400 hover:text-[#FFD700] transition-colors group">
+            <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform" />
+            <span className="font-medium">Back</span>
+          </button>
+          {/* Real links up to the listings (crawlers follow these) */}
+          <nav aria-label="Breadcrumb" className="product-breadcrumb">
+            <Link href="/products" prefetch={false}>Products</Link>
+            {categoryHref && (
+              <>
+                <span aria-hidden="true">›</span>
+                <Link href={categoryHref} prefetch={false}>{getCategory().name}</Link>
+              </>
+            )}
+          </nav>
+        </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
           {/* Left Column - Gallery */}
@@ -258,7 +280,13 @@ export function ProductDetailClient({ initialProduct = null, initialSeller = nul
                 <div className="text-sm uppercase tracking-wider text-[#FFD700] font-semibold">Category</div>
                 <div className="text-lg font-medium flex items-center gap-2">
                   {getCategory().icon && <span>{getCategory().icon}</span>}
-                  <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">{getCategory().name}</span>
+                  {categoryHref ? (
+                    <Link href={categoryHref} prefetch={false} className="hover:opacity-80 transition-opacity">
+                      <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">{getCategory().name}</span>
+                    </Link>
+                  ) : (
+                    <span className="bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">{getCategory().name}</span>
+                  )}
                 </div>
               </div>
               <div className="glass-card p-6 flex flex-col gap-2">

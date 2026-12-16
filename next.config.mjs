@@ -43,6 +43,11 @@ const nextConfig = {
     return [
       { source: '/pricing/inquire', destination: '/advertising/inquire', permanent: true },
       { source: '/pricing/inquire/:path*', destination: '/advertising/inquire/:path*', permanent: true },
+      // /companies is hidden for now (see its page.js). A server redirect
+      // instead of the page's JS redirect: the 200 "Redirecting..." page was
+      // a soft 404 in Search Console. Temporary (307) as the page is coming
+      // back, so browsers don't cache it.
+      { source: '/companies', destination: '/', permanent: false },
     ];
   },
   // Security headers.

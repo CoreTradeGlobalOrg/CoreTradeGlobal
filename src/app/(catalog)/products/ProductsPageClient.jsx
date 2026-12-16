@@ -11,7 +11,7 @@ import { COUNTRIES } from '@/core/constants/countries';
 import { CountryFlag } from '@/presentation/components/common/CountryFlag/CountryFlag';
 import { X } from 'lucide-react';
 
-export function ProductsPageClient({ initialProducts = [], initialSearchParams = {} }) {
+export function ProductsPageClient({ initialProducts = [], initialSearchParams = {}, initialCategoryName = '', pagination = null }) {
     // We used to read initial state via `useSearchParams()` wrapped in
     // a Suspense boundary. In Next 16 that pattern forces the WHOLE
     // Suspense subtree (including <ProductGrid>) to
@@ -31,11 +31,14 @@ export function ProductsPageClient({ initialProducts = [], initialSearchParams =
 
     const [searchQuery, setSearchQuery] = useState(initialSearch);
     const [countryFilter, setCountryFilter] = useState(initialCountry);
-    const [displayName, setDisplayName] = useState(initialCategory || 'Selected Category');
+    const [displayName, setDisplayName] = useState(initialCategory || initialCategoryName || 'Selected Category');
 
+    // A new search or filter starts again from page 1.
     const getCurrentParams = useCallback(() => {
         if (typeof window === 'undefined') return new URLSearchParams();
-        return new URLSearchParams(window.location.search);
+        const params = new URLSearchParams(window.location.search);
+        params.delete('page');
+        return params;
     }, []);
 
     const handleSearch = useCallback((value) => {
@@ -69,10 +72,9 @@ export function ProductsPageClient({ initialProducts = [], initialSearchParams =
         router.replace(newUrl, { scroll: false });
     }, [pathname, router, getCurrentParams]);
 
-    // Resolve the human-readable category label — the page.jsx shell
-    // passes down categoryId/category raw, this effect fills in the
-    // name once the Firestore lookup resolves (or when the user
-    // navigates to a new category client-side).
+    // Human-readable category label. page.jsx resolves it on the server
+    // (initialCategoryName, also on client-side category changes, which
+    // re-render the shell); the Firestore lookup is only a fallback.
     useEffect(() => {
         if (initialCategory) {
             setDisplayName(initialCategory);
@@ -80,6 +82,10 @@ export function ProductsPageClient({ initialProducts = [], initialSearchParams =
         }
         if (!initialCategoryId) {
             setDisplayName('Selected Category');
+            return;
+        }
+        if (initialCategoryName) {
+            setDisplayName(initialCategoryName);
             return;
         }
         let cancelled = false;
@@ -93,13 +99,15 @@ export function ProductsPageClient({ initialProducts = [], initialSearchParams =
             }
         })();
         return () => { cancelled = true; };
-    }, [initialCategory, initialCategoryId]);
+    }, [initialCategory, initialCategoryId, initialCategoryName]);
 
     return (
         <main className="min-h-screen pt-[calc(var(--navbar-height)+24px)] pb-20 px-6 bg-radial-navy">
             <div className="max-w-[1400px] mx-auto">
                 <div className="mb-10 text-center max-w-2xl mx-auto">
-                    <h1 className="text-4xl font-bold mb-3" style={{ background: 'linear-gradient(180deg, #ffffff 20%, #909090 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Explore Latest Products</h1>
+                    <h1 className="text-4xl font-bold mb-3" style={{ background: 'linear-gradient(180deg, #ffffff 20%, #909090 100%)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+                        {initialCategoryName ? `${initialCategoryName} Products` : 'Explore Latest Products'}
+                    </h1>
                     <p className="text-[#A0A0A0] mb-8">Source high-quality materials from verified global suppliers.</p>
 
                     <div className="max-w-2xl mx-auto">
@@ -144,13 +152,16 @@ export function ProductsPageClient({ initialProducts = [], initialSearchParams =
                             </div>
                         )}
 
+                        {/* Remounts on a page link so the grid starts at that page */}
                         <ProductGrid
+                            key={pagination?.page || 1}
                             searchQuery={searchQuery}
                             categoryFilter={initialCategory}
                             categoryIdFilter={initialCategoryId}
                             countryFilter={countryFilter}
                             sidebarVisible
                             initialProducts={initialProducts}
+                            pagination={pagination}
                         />
                     </div>
                 </div>

@@ -73,6 +73,7 @@ export function Footer() {
           <div className="footer-col">
             <h4>Platform</h4>
             <Link href="/products">Browse Products</Link>
+            <Link href="/categories">Product Categories</Link>
             <Link href="/requests">Requests for Quotation</Link>
             {/* TODO: Verified Partners sayfası hazır olduğunda açılacak
             <Link href="/companies">Verified Partners</Link>

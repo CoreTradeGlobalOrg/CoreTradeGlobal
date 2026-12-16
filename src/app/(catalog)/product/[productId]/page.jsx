@@ -19,7 +19,12 @@
 
 import { notFound } from 'next/navigation';
 import { getAdminFirestore } from '@/lib/firebase-admin';
+import { getCategories, getSimilarProducts, toPlain } from '@/lib/catalog-server';
 import { ProductDetailClient } from './ProductDetailClient';
+
+// Similar products rendered on the server, so each product page links to
+// a few others in the HTML (the client-only list gave crawlers nothing).
+const SIMILAR_COUNT = 3;
 
 // Revalidate hourly as a fallback; edits and deletes made in the app
 // refresh the page right away through /api/revalidate.
@@ -76,20 +81,23 @@ async function fetchCategoryName(categoryId) {
   }
 }
 
-// Timestamp fields from Firestore aren't serializable across the
-// server/client boundary — strip them (client hook re-fetches the live
-// doc anyway, so the loss is temporary).
-function toPlain(obj) {
-  if (!obj) return null;
-  return JSON.parse(JSON.stringify(obj, (_, value) => {
-    if (value && typeof value === 'object' && typeof value._seconds === 'number') {
-      return new Date(value._seconds * 1000).toISOString();
-    }
-    if (value && typeof value === 'object' && typeof value.toDate === 'function') {
-      return value.toDate().toISOString();
-    }
-    return value;
-  }));
+// Similar products are a nice-to-have: a failure leaves the client's own
+// lookup to fill the section.
+// The category name goes on each card (`category`) so it shows in the
+// server HTML too.
+async function fetchSimilar(product) {
+  try {
+    const [similar, categories] = await Promise.all([
+      getSimilarProducts(product, SIMILAR_COUNT),
+      getCategories(),
+    ]);
+    const names = new Map(categories.map((c) => [c.id, c.name]));
+    return similar.map((p) => ({ ...p, category: p.category || names.get(p.categoryId) || '' }));
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('[product page] similar products failed:', err);
+    return null;
+  }
 }
 
 function truncate(text, max) {
@@ -191,13 +199,43 @@ function ProductJsonLd({ product, seller }) {
   );
 }
 
+// Home › Products › Category › Product, matching the breadcrumb shown
+// above the product.
+function BreadcrumbJsonLd({ product }) {
+  if (!product) return null;
+  const items = [
+    { name: 'Home', item: 'https://www.coretradeglobal.com' },
+    { name: 'Products', item: 'https://www.coretradeglobal.com/products' },
+  ];
+  if (product.categoryId && product.categoryName) {
+    items.push({
+      name: product.categoryName,
+      item: `https://www.coretradeglobal.com/products?categoryId=${product.categoryId}`,
+    });
+  }
+  items.push({ name: product.name, item: `https://www.coretradeglobal.com/product/${product.id}` });
+  const payload = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((entry, i) => ({ '@type': 'ListItem', position: i + 1, ...entry })),
+  };
+  return (
+    <script
+      type="application/ld+json"
+      // eslint-disable-next-line react/no-danger
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(payload) }}
+    />
+  );
+}
+
 export default async function ProductDetailPage({ params }) {
   const { productId } = await params;
   const product = await fetchProduct(productId);
   if (!product) return notFound();
-  const [seller, categoryName] = await Promise.all([
+  const [seller, categoryName, similar] = await Promise.all([
     fetchSeller(product.userId),
     fetchCategoryName(product.categoryId),
+    fetchSimilar(product),
   ]);
 
   const plainProduct = toPlain(product);
@@ -207,7 +245,12 @@ export default async function ProductDetailPage({ params }) {
   return (
     <>
       <ProductJsonLd product={plainProduct} seller={plainSeller} />
-      <ProductDetailClient initialProduct={plainProduct} initialSeller={plainSeller} />
+      <BreadcrumbJsonLd product={plainProduct} />
+      <ProductDetailClient
+        initialProduct={plainProduct}
+        initialSeller={plainSeller}
+        initialSimilar={similar}
+      />
     </>
   );
 }

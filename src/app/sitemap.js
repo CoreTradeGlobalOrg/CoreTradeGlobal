@@ -1,6 +1,7 @@
 import { db } from '@/core/config/firebase.config';
 import { collection, query, where, getDocs, limit } from 'firebase/firestore';
 import { COLLECTIONS } from '@/core/constants/collections';
+import { getCategoriesWithCounts } from '@/lib/catalog-server';
 
 // Canonical host matches the metadataBase in src/app/layout.js. Using the
 // `www.` variant everywhere (robots.txt Sitemap directive, per-page
@@ -80,6 +81,18 @@ async function getVerifiedCompanies() {
   }
 }
 
+// Category listings (/products?categoryId=…), the hubs that link every
+// product. Empty categories are left out.
+async function getCategoryListings() {
+  try {
+    const categories = await getCategoriesWithCounts();
+    return categories.filter((c) => c.productCount > 0);
+  } catch (error) {
+    console.error('Sitemap: Error fetching categories:', error);
+    return [];
+  }
+}
+
 export default async function sitemap() {
   // Static pages
   const staticPages = [
@@ -88,7 +101,7 @@ export default async function sitemap() {
     { url: `${BASE_URL}/requests`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9 },
     { url: `${BASE_URL}/fairs`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.8 },
     { url: `${BASE_URL}/categories`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
-    { url: `${BASE_URL}/companies`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+    // /companies left out: it redirects to / while the page is hidden.
     // /join and /login removed: conversion funnel pages, no SEO value and
     // Google logs them as "soft 404 / no useful content". /join is also
     // blocked by robots.txt (via register redirect) so listing it was
@@ -105,12 +118,20 @@ export default async function sitemap() {
   ];
 
   // Fetch dynamic content in parallel
-  const [products, requests, fairs, companies] = await Promise.all([
+  const [products, requests, fairs, companies, categories] = await Promise.all([
     getActiveProducts(),
     getActiveRequests(),
     getActiveFairs(),
     getVerifiedCompanies(),
+    getCategoryListings(),
   ]);
+
+  const categoryPages = categories.map((category) => ({
+    url: `${BASE_URL}/products?categoryId=${category.id}`,
+    lastModified: new Date(),
+    changeFrequency: 'daily',
+    priority: 0.8,
+  }));
 
   // Product pages
   const productPages = products.map((product) => ({
@@ -146,6 +167,7 @@ export default async function sitemap() {
 
   return [
     ...staticPages,
+    ...categoryPages,
     ...productPages,
     ...requestPages,
     ...fairPages,
